@@ -150,9 +150,128 @@ jobs:
 
 
 ## 적용
-- [slack app directory](https://community-cic.slack.com/apps)
+1. [slack app directory](https://community-cic.slack.com/apps)
 
   <img width="1466" alt="스크린샷 2023-12-19 오전 5 32 16" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/8175febc-e617-479a-bcf1-4cde93fa7628">
 
-    - 연결
+    - 채널 Webhook URL: https://hooks.slack.com/services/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
+
+2. 레포 세팅 > 시크릿 > 웹후크 URL 등록
+
+<img width="1270" alt="스크린샷 2023-12-19 오전 6 41 30" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/40cf2ede-c4d2-459b-93a4-cbba70af758e">
+
+- GitHub Action
+
+1. Workflow 생성
+<img width="673" alt="스크린샷 2023-12-19 오전 6 31 04" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/aff57855-ae31-4a49-931c-a73c663bb9c2">
+
+2. npm init 및 필요한 패키지 install
+```terminal
+$ npm init
+$ npm install @actions/core
+$ npm install @actions/github
+```
+
+3. github이 읽어줄 action.yml 파일 생성
+```yml
+name: "TEST"
+description: "TESTDescription"
+author: "hello"
+inputs:
+  GIT_TOKEN:
+    description: GitHub token used to make API requests
+    required: true
+  pr_title:
+    description: pr_title token used to send to Slack
+    required: false
+  WEBHOOK_URL:
+    description: Webhookurl
+    required: true
+  GITHUB_CONTEXT:
+    description: GITHUB_CONTEXT
+    required: true
+  OPEN_ISSUES_COUNT:
+    description: OPEN_ISSUES_COUNT
+    required: true
+  GITHUB_PR_URL:
+    description: GITHUB_PR_URL
+    required: false
+runs:
+  using: "node16"
+  main: "./index.js"
+```
+
+4. 실행할 index.js 파일 생성 및 작성
+```javascript
+const core = require('@actions/core');
+const github = require('@actions/github');
+const { IncomingWebhook } = require('@slack/webhook');
+
+const url = core.getInput('WEBHOOK_URL');
+const webhook = new IncomingWebhook(url);
+
+...
+
+class PullRequest {
+  constructor(name, url, head, base, created_at, updated_at) {
+    this.name = name;
+    this.url = url;
+    this.head = head;
+    this.base = base;
+    this.created_at = created_at;
+    this.updated_at = updated_at;
+  }
+}
+
+var attachments = [];
+
+// Send the notification
+(async () => {
+
+	try {
+		const token = core.getInput('GIT_TOKEN');
+		core.setOutput('token', token);
+		const octokit = github.getOctokit(token);
+		global.octokit = octokit;
+		...
+                fetchAllPages
+		    const { data } = await request({ ...params, per_page: 100, page });
+		    for (var i = 0; i < data.length; i++) {
+			  var object = data[i];
+			  const pullRequest = new PullRequest(object.title, object.html_url, object.head.label, object.base.label, object.created_at, object.updated_at); 
+			  result.push(pullRequest);
+		    }
+		...
+
+		const listOfPRs = await fetchAllPages(global.octokit.rest.pulls.list, {
+		    owner: github.context.repo.owner,
+		    repo: github.context.repo.repo,
+		    state: "open",
+		  });
+
+		...
+
+		for (var i = 0; i < listOfPRs.length; i++) {
+		    ...
+		    const headToBaseContext = `${pr.head}` + " -> " + `${pr.base}`;
+			const timewhenCreate = time_ago(new Date(pr.created_at));
+			const timewhenUpdate = time_ago(new Date(pr.updated_at));
+		    ...
+		    const slackMessage = {
+			  ...
+		    };
+		    attachments.push(slackMessage);
+		    ...
+		}
+		...
+	  	await webhook.send({
+	    	text: `${open_issues_count}개의 PR이 여러분들의 관심을 기다리고 있어요~`,
+	        attachments: attachments
+	 	});
+	} catch (error) {
+		core.setFailed(error.message);
+	}
+	
+})();
+```
 
