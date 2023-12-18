@@ -38,8 +38,115 @@
 - 알림봇 등에 적합함
 
 ### Github Action
+- 빌드 테스트 등을 자동화할 수 있는 GitHub에서 제공하는 CI/CD 플랫폼
+- 레포지토리에서 쉽게 CI/CD 결과를 확인하고 관리할 수 있음
+- YAML 포맷을 사용하여 가독성이 높음
+- 구현되어 있는 액션들을 활용해 CI/CD 플로우 작성 가능
+
+```yml
+name: hellojaeyoon action
+on:
+  push:
+    branches:
+      - main
+      - 'releases/**'
+  pull_request:
+    branches:    
+      - main
+      - 'releases/**'
+    branches-ignore:    
+      - 'mona/octocat'
+      - 'releases/**-alpha'
+jobs:
+  build:
+    name: hello
+
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hello world
+        uses: actions/hello-world-javascript-action@v1
+        with:
+          who-to-greet: 'hellojaeyoon'
+        id: hellojaeyoon
+
+      - name: Echo the greeting's time
+        run: echo 'The time was ${{ steps.hello.outputs.time }}.'
+```
 
 
+```yml
+# workflow의 이름
+name: hellojaeyoon action
+```
+<img width="788" alt="스크린샷 2023-12-19 오전 6 03 51" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/5b9d05e7-fd3b-4444-807e-2d11305cb096">
+
+```yml
+# workflow를 트리거 하는 이벤트들 등록
+on:
+  push:
+    branches:
+      - main
+      - 'releases/**'
+  pull_request:
+    branches:    
+      - main
+      - 'releases/**'
+    branches-ignore:    
+      - 'mona/octocat'
+      - 'releases/**-alpha'
+```
+
+- [트리거 목록](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows)
+- POSIX TIME
+<img width="329" alt="스크린샷 2023-12-19 오전 6 09 13" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/3825d7d6-633c-475a-b51a-ce617b0476eb">
+
+```yml
+# POSIX unix time을 이용한 스케쥴링
+on:
+  schedule:
+    - cron: '30 5 * * 1,3'
+    - cron: '30 5 * * 2,4'
+
+jobs:
+  test_schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Not on Monday or Wednesday
+        if: github.event.schedule != '30 5 * * 1,3'
+        run: echo "This step will be skipped on Monday and Wednesday"
+      - name: Every time
+        run: echo "This step will always run"
+```
+
+
+```yml
+# job들은 병렬적으로 수행됨
+# 만약 job1, job2, job3에 순서가 필요하다면
+# job 내에 needs 필드를 통해 아래와 같이 작성
+jobs:
+  job1:
+  job2:
+    needs: job1
+  job3:
+    needs: [job1, job2]
+
+jobs:
+  build:
+    name: first-job
+    # 필수필드! job이 실행될 머신의 타입 - 가상환경 or [self-hosted]
+    # 카페의 경우엔 [self-hosted]으로 CI에서 실행
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hello world
+        uses: actions/hello-world-javascript-action@v1
+        # 실행시 필요한 값 input
+        with:
+          who-to-greet: 'hellojaeyoon'
+
+      - name: Echo the greeting's time
+        run: echo 'The time was ${{ steps.hello.outputs.time }}.'
+```
+<img width="777" alt="스크린샷 2023-12-19 오전 6 16 11" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/3a4f2e9d-f262-4bb8-a9ca-c2400436e868">
 
 
 ## 적용
