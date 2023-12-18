@@ -274,4 +274,10 @@ var attachments = [];
 	
 })();
 ```
+<img width="604" alt="스크린샷 2023-12-19 오전 6 51 44" src="https://github.com/hellojaeyoon/slackBotJavaScript/assets/68373518/c22d231c-7607-40d7-b4d1-feb5910f9634">
+
+## ing..
+- 카페 레포 적용
+- 슬랙봇 메세지에 대한 추가 customize(논의)
+- js 파일의 구조화
 
