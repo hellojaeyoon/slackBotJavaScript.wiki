@@ -64,6 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Hello world
+        #사용할 action, 브랜치
         uses: actions/hello-world-javascript-action@v1
         with:
           who-to-greet: 'hellojaeyoon'
