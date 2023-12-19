@@ -173,6 +173,10 @@ $ npm install @actions/github
 ```
 
 3. github이 읽어줄 action.yml 파일 생성
+- GitHub Actions는 아래와 같은 명세서를 action.yml 파일로서 정의함
+  - action이 어떠한 환경에서 실행되는지
+  - action을 사용하려면 어떤 인자를 전달해 줘야 하는지
+
 ```yml
 name: "TEST"
 description: "TESTDescription"
